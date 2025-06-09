@@ -1,0 +1,47 @@
+# .github/workflows/CI.yml
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-check:
+    name: Build and Quality Checks
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Dependency security check
+        run: npm audit --audit-level=moderate
+
+      - name: Code quality - ESLint
+        run: npm run lint
+
+      - name: Build application
+        run: npm run build
+
+      - name: Security scan
+        run: |
+          npx audit-ci --moderate
+          echo "Security checks completed"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: build-dist
+          path: dist/
