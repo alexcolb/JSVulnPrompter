@@ -11,7 +11,7 @@ jobs:
     defaults:
       run:
         working-directory: ./my-spa
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -21,11 +21,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Security scan (fail fast)
+        run: npx audit-ci --moderate
 
-      - name: Dependency security check
-        run: npm audit --audit-level=moderate
+      - name: Install dependencies
+        run: npm ci
 
       - name: Code quality - ESLint
         run: npm run lint
@@ -33,14 +33,9 @@ jobs:
       - name: Build application
         run: npm run build
 
-      - name: Security scan
-        run: |
-          npx audit-ci --moderate
-          echo "Security checks completed"
-
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         if: success()
         with:
           name: build-dist
-          path: dist/
+          path: my-spa/dist/
