@@ -1,0 +1,41 @@
+name: CI Pipeline
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-check:
+    name: Build and Quality Checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./my-spa
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Security scan (fail fast)
+        run: npx audit-ci --moderate
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Code quality - ESLint
+        run: npm run lint
+
+      - name: Build application
+        run: npm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: build-dist
+          path: my-spa/dist/
