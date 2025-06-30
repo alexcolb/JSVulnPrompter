@@ -63,8 +63,3 @@ jobs:
         with:
           name: coverage-report
           path: my-spa/coverage
-      - name: Publish to Codecov
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./my-spa/coverage/lcov.info
-          fail_ci_if_error: true
