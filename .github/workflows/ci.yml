@@ -1,69 +1,70 @@
 name: CI Pipeline
-
 on:
   push:
   pull_request:
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 18 }
-      - run: npm ci
-      - run: npm run test:ci
-      - name: Upload coverage artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: coverage
-      - name: Publish to Codecov
-        uses: codecov/codecov-action@v4
-        with:
-          files: ./coverage/lcov.info
-          fail_ci_if_error: true        
   build-and-check:
     name: Build and Quality Checks
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ./my-spa
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - name: Security scan (fail fast)
         run: npx audit-ci --moderate
-
       - name: Install dependencies
         run: npm ci
-
       - name: Code quality - ESLint
         run: npm run lint
-
       - name: Build application with vite
         run: npm run build:vite
-
-      - name: Upload build artifacts
+      - name: Upload build artifacts (Vite)
         uses: actions/upload-artifact@v4
         if: success()
         with:
           name: vite-dist
           path: my-spa/dist/
-
       - name: Build application with webpack
         run: npm run build:webpack
-
-      - name: Upload build artifacts
+      - name: Upload build artifacts (Webpack)
         uses: actions/upload-artifact@v4
         if: success()
         with:
           name: webpack-dist
           path: my-spa/dist/
+
+  test:
+    name: Run Tests & Coverage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./my-spa
+    needs: build-and-check
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests in CI mode
+        run: npm run test:ci
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: my-spa/coverage
+      - name: Publish to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./my-spa/coverage/lcov.info
+          fail_ci_if_error: true
