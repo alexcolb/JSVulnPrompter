@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+defaults:
+  run:
+    working-directory: ./my-spa
 
 jobs:
   deploy:
@@ -25,6 +28,10 @@ jobs:
         run: npm run build:vite
 
       - name: Deploy to Netlify
+        env:
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: |
-          NETLIFY_AUTH_TOKEN=${{ secrets.NETLIFY_TOKEN}} \
-            npx netlify-cli deploy --dir dist --no-build --prod
+          npx netlify-cli deploy \
+            --site="$NETLIFY_SITE_ID" \
+            --auth="${{ secrets.NETLIFY_TOKEN }}" \
+            --prod
