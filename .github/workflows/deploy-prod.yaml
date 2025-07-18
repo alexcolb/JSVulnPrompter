@@ -1,0 +1,30 @@
+name: Deploy prod
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (Vite)
+        run: npm run build:vite
+
+      - name: Deploy to Netlify
+        run: |
+          NETLIFY_AUTH_TOKEN=${{ secrets.NETLIFY_TOKEN}} \
+            npx netlify-cli deploy --dir dist --no-build --prod
