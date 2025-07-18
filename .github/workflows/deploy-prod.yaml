@@ -5,7 +5,10 @@ on:
   push:
     branches:
       - main
-
+defaults:
+  run:
+    working-directory: ./my-spa
+    
 jobs:
   deploy:
     runs-on: ubuntu-latest
