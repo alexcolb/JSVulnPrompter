@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 Entry-point for JS bundle / originals vulnerability scanner with structured outputs.

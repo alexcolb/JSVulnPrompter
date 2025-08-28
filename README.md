@@ -1,4 +1,3 @@
-
 # JS Bundle Gen-AI Scanner
 
 Scans JS bundles **or** sourcemap-reconstructed originals for security issues via OpenAI structured outputs.
@@ -7,20 +6,20 @@ Outputs are machine-friendly (CSV / JSON / NDJSON).
 ## Requirements
 - Python **3.11+**
 - Environment variables:
-  - `OPENAI_API_BASE` – e.g., `https://aalto-openai-apigw.azure-api.net`
+  - `OPENAI_API_BASE` – e.g., your Azure APIM base like `https://<your-apim>`
   - `OPENAI_API_KEY`  – your subscription key (sent as `Ocp-Apim-Subscription-Key`)
 
 ## Quickstart
 ```bash
 # PowerShell (Windows)
-$env:OPENAI_API_BASE = "https://aalto-openai-apigw.azure-api.net"
+$env:OPENAI_API_BASE = "https://<your-apim>"
 $env:OPENAI_API_KEY  = "<Ocp-Apim-Subscription-Key>"
 
 # Scan bundles under current directory (default glob **/*.js) and write CSV
 python js_bundle_gen_ai_scanner.py --mode bundles -o csv --verbose
 
 # Scan reconstructed originals (uses *.map under --assets)
-python js_bundle_gen_ai_scanner.py --mode originals --assets C:\path\to\dist\assets -o json -o ndjson
+python js_bundle_gen_ai_scanner.py --mode originals --assets C:\path	o\distssets -o json -o ndjson
 ```
 
 ## CLI
@@ -36,7 +35,7 @@ python js_bundle_gen_ai_scanner.py --mode originals --assets C:\path\to\dist\ass
 --glob                         Glob pattern for bundles (default: **/*.js)
 --include-node-modules         Include node_modules in scan (default: off)
 --deployments                  Comma-separated deployments (default: o3-mini-..., gpt-4o-mini-..., gpt-4.1-...)
---temperature                  Float; set None to omit (pass unpredictable models). Default: 0.0
+--temperature                  Float; set None to omit (o3-* ignores). Default: None
 --max-input-tokens             Soft limit for input tokens (default: 120000)
 --no-postprocess               Disable extra verification pass
 --out                          Base filename without extension (default: timestamped)
@@ -54,7 +53,7 @@ python js_bundle_gen_ai_scanner.py --mode originals --assets C:\path\to\dist\ass
 3. Run as usual. The schema and dynamic prompt summary update automatically.
 
 ## Why the post-processing step?
-The extra `postprocess_findings` pass removes low-confidence or misaligned findings and ensures each reported snippet exists in the scanned code. It improves precision. for downstream consumers. Disable via `--no-postprocess` if you need raw model output.
+The extra `postprocess_findings` pass removes low-confidence or misaligned findings and ensures each reported snippet exists in the scanned code. It improves precision. Disable via `--no-postprocess` if you need raw model output.
 
 ## Notes
 - No cost calculation is performed; we summarize **token counts** and failures per deployment.
