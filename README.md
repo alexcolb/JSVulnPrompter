@@ -19,7 +19,7 @@ $env:OPENAI_API_KEY  = "<Ocp-Apim-Subscription-Key>"
 python js_bundle_gen_ai_scanner.py --mode bundles -o csv --verbose
 
 # Scan reconstructed originals (uses *.map under --assets)
-python js_bundle_gen_ai_scanner.py --mode originals --assets C:\path	o\distssets -o json -o ndjson
+python js_bundle_gen_ai_scanner.py --mode originals --assets C:\path\to\dist\assets -o json -o ndjson
 ```
 
 ## CLI
