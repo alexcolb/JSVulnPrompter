@@ -1,4 +1,4 @@
-# JS Bundle Gen-AI Scanner
+# JSVulnPrompter: An experimental tool for sending JavaScript bundles to an LLM for vulnerability scanning
 
 Scans JS bundles **or** sourcemap-reconstructed originals for security issues via OpenAI structured outputs.
 Outputs are machine-friendly (CSV / JSON / NDJSON).
